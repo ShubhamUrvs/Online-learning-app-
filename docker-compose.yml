@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: azurelearn-db
+    environment:
+      POSTGRES_USER: dbadmin
+      POSTGRES_PASSWORD: P@ssw0rd1234!
+      POSTGRES_DB: azurelearndb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: azurelearn-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://dbadmin:P@ssw0rd1234!@postgres:5432/azurelearndb?schema=public
+      JWT_SECRET: azure_learn_super_secret_key_12345
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    container_name: azurelearn-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5000/api
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

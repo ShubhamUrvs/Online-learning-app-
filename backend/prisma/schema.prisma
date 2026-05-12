@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model User {
+  id            String       @id @default(uuid())
+  fullName      String
+  email         String       @unique
+  password      String
+  role          Role         @default(STUDENT)
+  profileImage  String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  courses       Course[]     @relation("InstructorCourses")
+  enrollments   Enrollment[]
+  progress      Progress[]
+  notifications Notification[]
+}
+
+model Course {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  thumbnail    String?
+  category     String
+  difficulty   Difficulty   @default(BEGINNER)
+  instructorId String
+  instructor   User         @relation("InstructorCourses", fields: [instructorId], references: [id])
+  duration     String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  progress     Progress[]
+}
+
+model Lesson {
+  id        String     @id @default(uuid())
+  courseId  String
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  videoUrl  String?
+  pdfUrl    String?
+  order     Int
+  duration  String?
+  progress  Progress[]
+}
+
+model Enrollment {
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id])
+  courseId           String
+  course             Course   @relation(fields: [courseId], references: [id])
+  progressPercentage Float    @default(0)
+  completed          Boolean  @default(false)
+  enrolledAt         DateTime @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model Progress {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id])
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id])
+  isCompleted  Boolean  @default(false)
+  lastWatched  DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Certificate {
+  id            String   @id @default(uuid())
+  userId        String
+  courseId      String
+  certificateUrl String
+  issuedAt      DateTime @default(now())
+}
