@@ -83,7 +83,7 @@ export default function Navbar() {
                   <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
                     <User className="h-4 w-4" />
                   </div>
-                  <span>{user?.name}</span>
+                  <span>{user?.fullName}</span>
                 </Link>
                 <button
                   onClick={() => logout()}
