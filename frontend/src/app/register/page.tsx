@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Mail, Lock, User, ArrowRight, Github } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight } from 'lucide-react';
 
 export default function RegisterPage() {
   return (
@@ -117,11 +117,7 @@ export default function RegisterPage() {
                 <span className="px-2 bg-slate-950 text-slate-400">Or sign up with</span>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <button className="w-full inline-flex justify-center py-2 px-4 border border-slate-700 rounded-lg shadow-sm bg-slate-800 text-sm font-medium text-slate-300 hover:bg-slate-700 focus:outline-none transition-colors">
-                <Github className="h-5 w-5" />
-                <span className="ml-2">GitHub</span>
-              </button>
+            <div className="mt-6 grid grid-cols-1 gap-3">
               <button className="w-full inline-flex justify-center py-2 px-4 border border-slate-700 rounded-lg shadow-sm bg-slate-800 text-sm font-medium text-slate-300 hover:bg-slate-700 focus:outline-none transition-colors">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a5.982 5.982 0 110-11.964c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.953 9.953 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z" />

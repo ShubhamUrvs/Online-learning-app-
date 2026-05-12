@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Cloud, Github, Twitter, Linkedin, Mail } from 'lucide-react';
+import { Cloud, Mail } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -22,13 +22,7 @@ export default function Footer() {
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-slate-400 hover:text-blue-600 transition-colors">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-blue-600 transition-colors">
-                <Github className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-blue-600 transition-colors">
-                <Linkedin className="h-5 w-5" />
+                <Mail className="h-5 w-5" />
               </a>
             </div>
           </div>
