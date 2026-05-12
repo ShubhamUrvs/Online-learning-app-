@@ -1,7 +1,39 @@
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Mail, Lock, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { useAuthStore } from '@/store/useAuthStore';
+import api from '@/services/api';
 
 export default function LoginPage() {
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await api.post('/auth/login', { email, password });
+      const { user, token } = response.data;
+      
+      setAuth(user, token);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Invalid email or password');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-slate-900 text-white">
       {/* Left side: Branding & Visuals */}
@@ -21,7 +53,6 @@ export default function LoginPage() {
         {/* Abstract decorative shapes */}
         <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-30 animate-blob"></div>
         <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-30 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-[40%] left-[20%] w-[400px] h-[400px] bg-indigo-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-30 animate-blob animation-delay-4000"></div>
         
         <div className="z-10 relative mt-auto">
           <div className="flex -space-x-4">
@@ -44,7 +75,14 @@ export default function LoginPage() {
               Or <Link href="/register" className="font-medium text-indigo-400 hover:text-indigo-300">start your 14-day free trial</Link>
             </p>
           </div>
-          <form className="mt-8 space-y-6" action="#" method="POST">
+          
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-4 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
+          <form className="mt-8 space-y-6" onSubmit={handleLogin}>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-1">Email address</label>
@@ -55,6 +93,8 @@ export default function LoginPage() {
                   <input
                     type="email"
                     required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="block w-full pl-10 sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 py-3"
                     placeholder="you@example.com"
                   />
@@ -69,6 +109,8 @@ export default function LoginPage() {
                   <input
                     type="password"
                     required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     className="block w-full pl-10 sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 py-3"
                     placeholder="••••••••"
                   />
@@ -97,15 +139,20 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <Link href="/dashboard" passHref>
-                <button
-                  type="button"
-                  className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-900 transition-colors"
-                >
-                  Sign in
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </Link>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <>
+                    Sign in
+                    <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
+              </button>
             </div>
           </form>
           

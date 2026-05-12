@@ -1,7 +1,46 @@
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Mail, Lock, User, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Mail, Lock, User as UserIcon, ArrowRight, Loader2 } from 'lucide-react';
+import { useAuthStore } from '@/store/useAuthStore';
+import api from '@/services/api';
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState('STUDENT');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await api.post('/auth/register', { 
+        fullName, 
+        email, 
+        password, 
+        role 
+      });
+      const { user, token } = response.data;
+      
+      setAuth(user, token);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-slate-900 text-white">
       {/* Left side: Branding & Visuals */}
@@ -43,17 +82,26 @@ export default function RegisterPage() {
               Already have an account? <Link href="/login" className="font-medium text-indigo-400 hover:text-indigo-300">Sign in here</Link>
             </p>
           </div>
-          <form className="mt-8 space-y-6" action="#" method="POST">
+
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-4 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
+          <form className="mt-8 space-y-6" onSubmit={handleRegister}>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
                 <div className="relative rounded-md shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-slate-500" />
+                    <UserIcon className="h-5 w-5 text-slate-500" />
                   </div>
                   <input
                     type="text"
                     required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     className="block w-full pl-10 sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 py-3"
                     placeholder="John Doe"
                   />
@@ -68,6 +116,8 @@ export default function RegisterPage() {
                   <input
                     type="email"
                     required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="block w-full pl-10 sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 py-3"
                     placeholder="you@example.com"
                   />
@@ -75,10 +125,14 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-1">Role</label>
-                <select className="block w-full sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white focus:ring-indigo-500 focus:border-indigo-500 py-3 px-3">
-                  <option value="student">Student</option>
-                  <option value="instructor">Instructor</option>
-                  <option value="admin">Admin</option>
+                <select 
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="block w-full sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white focus:ring-indigo-500 focus:border-indigo-500 py-3 px-3"
+                >
+                  <option value="STUDENT">Student</option>
+                  <option value="INSTRUCTOR">Instructor</option>
+                  <option value="ADMIN">Admin</option>
                 </select>
               </div>
               <div>
@@ -90,6 +144,8 @@ export default function RegisterPage() {
                   <input
                     type="password"
                     required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     className="block w-full pl-10 sm:text-sm rounded-lg border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:ring-indigo-500 focus:border-indigo-500 py-3"
                     placeholder="••••••••"
                   />
@@ -100,10 +156,17 @@ export default function RegisterPage() {
             <div>
               <button
                 type="submit"
-                className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-900 transition-colors"
+                disabled={isLoading}
+                className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Create Account
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                {isLoading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <>
+                    Create Account
+                    <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
             </div>
           </form>
