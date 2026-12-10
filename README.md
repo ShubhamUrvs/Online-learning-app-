@@ -76,5 +76,3 @@ cd frontend
 npm install
 npm run dev
 ```
-
-*Project developed by Gemini CLI.*
